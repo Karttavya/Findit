@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "findit-campus",
+  "main": "./src/worker/index.ts",
+  "compatibility_date": "2026-08-18",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "upload_source_maps": true,
+  "assets": {
+    "directory": "./dist/client",
+    "not_found_handling": "single-page-application"
+  },
+  "triggers": {
+    "crons": ["*/15 * * * *"]
+  },
+  "vars": {
+    "SUPABASE_URL": "https://xwfbbhvazgomfzmcbmhi.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_D8iJ0RneP3IgxQiOrVhn3w_FuG9--b5",
+    "SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh3ZmJiaHZhemdvbWZ6bWNibWhpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTQ1OTYsImV4cCI6MjExMjU3MDU5Nn0.Lpmg3MVZ8ZBiYQqSEiliB1Qfjh8i-93YYllBofZ6ph0",
+    "RESEND_FROM_EMAIL": "FINDit Campus <onboarding@resend.dev>"
+  }
+}

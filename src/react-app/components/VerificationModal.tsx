@@ -43,7 +43,7 @@ export function VerificationModal({
       const prepared = await prepareReferenceImage(file);
       setProofImage(prepared);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load proof image");
+      setError(err instanceof Error ? err.message : "Could not load photo");
     }
   }
 
@@ -51,7 +51,7 @@ export function VerificationModal({
     e.preventDefault();
     setError(null);
     if (!proofText.trim() && !proofAudio && !proofImage) {
-      setError("Describe one distinguishing feature (engraving, sticker, wallpaper, scratch) or attach proof.");
+      setError("Describe one distinguishing feature (engraving, sticker, wallpaper, scratch) or attach a photo.");
       return;
     }
 
@@ -71,7 +71,7 @@ export function VerificationModal({
       );
       setResult(res);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Verification failed");
+      setError(err instanceof Error ? err.message : "Could not verify details");
     } finally {
       setSubmitting(false);
     }
@@ -90,7 +90,7 @@ export function VerificationModal({
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 600, fontSize: 18 }}>
             <ShieldCheck size={20} color="var(--blue)" />
-            Blind Ownership Check
+            Confirm Ownership
           </div>
           <button type="button" className="back-btn" style={{ padding: "6px 10px" }} onClick={onClose}>
             <X size={15} />
@@ -112,13 +112,13 @@ export function VerificationModal({
               <img src={item.blurred_url} alt="Protected preview" className="item-thumb-blurred" />
               <div className="lock-pill">
                 <Lock size={12} />
-                Sharp photo locked until verified
+                Photo hidden until verified
               </div>
             </>
           )}
         </div>
 
-        <div style={{ display: "flex", gap: 14, fontSize: 13, color: "var(--text-muted)", marginBottom: 18 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 14, fontSize: 13, color: "var(--text-muted)", marginBottom: 18 }}>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
             <MapPin size={14} /> {item.zone_name}
           </span>
@@ -130,11 +130,11 @@ export function VerificationModal({
         {!result && (
           <form onSubmit={handleVerify} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
             <p style={{ margin: 0, fontSize: 13.5, color: "var(--text-muted)", lineHeight: 1.55 }}>
-              Prove one hidden physical detail visible on the item (sticker placement, engraving, lock-screen wallpaper, or keychain charm) to unlock the pickup desk.
+              Share one specific detail only the owner would know (a sticker, engraving, wallpaper, or keychain) to unlock pickup details.
             </p>
 
             <div>
-              <label className="field-label">Distinguishing attribute</label>
+              <label className="field-label">Specific detail</label>
               <input
                 type="text"
                 className="text-input"
@@ -144,17 +144,17 @@ export function VerificationModal({
               />
             </div>
 
-            <VoiceRecorder audioDataUrl={proofAudio} onChange={setProofAudio} label="Or speak your verification proof" />
+            <VoiceRecorder audioDataUrl={proofAudio} onChange={setProofAudio} label="Or speak a quick proof" />
 
             <label className="secondary-btn" style={{ justifyContent: "center", cursor: "pointer" }}>
               <Upload size={15} />
-              {proofImage ? "Close-up / proof photo attached" : "Attach old photo of your item (optional)"}
+              {proofImage ? "Photo attached" : "Attach a photo of your item (optional)"}
               <input type="file" accept="image/*" hidden onChange={handleImagePick} />
             </label>
 
             {!userEmail && (
               <div>
-                <label className="field-label">Your email (for pickup approval updates)</label>
+                <label className="field-label">Your email (for pickup updates)</label>
                 <input
                   type="email"
                   className="text-input"
@@ -169,7 +169,7 @@ export function VerificationModal({
 
             <button type="submit" className="primary-btn" disabled={submitting}>
               {submitting ? <Loader2 size={16} className="spin" /> : <ShieldCheck size={16} />}
-              {submitting ? "Verifying in vector space..." : "Verify & Unlock Pickup Desk"}
+              {submitting ? "Checking details..." : "Verify & Unlock"}
             </button>
           </form>
         )}
@@ -183,7 +183,7 @@ export function VerificationModal({
             <div className="alert-banner success">
               <CheckCircle2 size={18} style={{ flexShrink: 0, marginTop: 2 }} />
               <div>
-                <strong>Ownership verified!</strong> Custody coordinates unlocked below (signed photo link valid for 2 minutes).
+                <strong>Ownership confirmed!</strong> You can now collect your item from the pickup desk below.
               </div>
             </div>
             <div style={{ background: "var(--surface-subtle)", borderRadius: 14, padding: 16, fontSize: 14 }}>
@@ -192,7 +192,7 @@ export function VerificationModal({
                 <div style={{ marginTop: 6 }}><strong>Contact:</strong> {result.custody.reporter_contact}</div>
               )}
               <div style={{ marginTop: 6, fontSize: 12.5, color: "var(--text-muted)" }}>
-                Zone: {result.custody.zone_name}
+                Area: {result.custody.zone_name}
               </div>
             </div>
           </motion.div>
@@ -202,7 +202,7 @@ export function VerificationModal({
           <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="alert-banner warn">
             <Clock size={18} style={{ flexShrink: 0, marginTop: 2 }} />
             <div>
-              <strong>Sent to Reporter for 1-click confirmation.</strong> Your proof was close or requires manual confirmation at the desk. Check the Activity tab for updates.
+              <strong>Sent for quick review.</strong> The person who found this item can confirm your claim in Activity.
             </div>
           </motion.div>
         )}

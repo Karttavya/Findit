@@ -571,6 +571,6 @@ app.onError((err, c) => {
 export default {
   fetch: app.fetch,
   async scheduled(_controller: ScheduledController, env: WorkerEnv, ctx: ExecutionContext) {
-    ctx.waitUntil(processRetryEmbeddings(env, "https://findit-campus.workers.dev"));
+    ctx.waitUntil(processRetryEmbeddings(env, "https://findit-campus.campusfind-in.workers.dev"));
   },
 };

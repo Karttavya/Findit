@@ -72,7 +72,7 @@ export function VoiceRecorder({ audioDataUrl, onChange, label = "Record a quick 
         });
       }, 1000);
     } catch {
-      setError("Microphone permission denied or unavailable.");
+      setError("Microphone access is unavailable.");
     }
   }
 
@@ -124,7 +124,7 @@ export function VoiceRecorder({ audioDataUrl, onChange, label = "Record a quick 
         {!recording && !audioDataUrl && (
           <button type="button" className="secondary-btn" onClick={startRecording}>
             <Mic size={15} />
-            Hold / Tap to Speak
+            Tap to Speak
           </button>
         )}
         {recording && (

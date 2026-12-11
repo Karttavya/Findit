@@ -9,6 +9,8 @@ import {
   CheckCircle2,
   Clock,
   Compass,
+  Home,
+  LayoutGrid,
   Loader2,
   Lock,
   LogOut,
@@ -77,7 +79,6 @@ export default function App() {
     id: string;
     blurred_url: string;
     embedding_status: string;
-    embedding_model: string | null;
     duplicate_of_item_id: string | null;
     notified_seekers_count: number;
   } | null>(null);
@@ -93,7 +94,6 @@ export default function App() {
   const [seekError, setSeekError] = useState<string | null>(null);
   const [seekResult, setSeekResult] = useState<{
     seeker_query_id: string;
-    embedding_model: string;
     high_confidence_alerts: SeekMatchItem[];
     discovery_feed: SeekMatchItem[];
   } | null>(null);
@@ -113,7 +113,7 @@ export default function App() {
     contact: string | null;
   } | null>(null);
 
-  // Blind verification modal target
+  // Ownership verification modal target
   const [verifyTarget, setVerifyTarget] = useState<{
     id: string;
     blurred_url: string;
@@ -206,7 +206,7 @@ export default function App() {
   async function handleSubmitFound(e: React.FormEvent) {
     e.preventDefault();
     if (!foundImages) {
-      setReportError("Snap or upload a photo of the item first.");
+      setReportError("Please take or upload a photo of the item first.");
       return;
     }
     setReporting(true);
@@ -229,7 +229,7 @@ export default function App() {
       setFoundImages(null);
       setSecretCue("");
     } catch (err) {
-      setReportError(err instanceof Error ? err.message : "Failed to log found item");
+      setReportError(err instanceof Error ? err.message : "Could not post found item");
     } finally {
       setReporting(false);
     }
@@ -242,7 +242,7 @@ export default function App() {
       const prepared = await prepareReferenceImage(file);
       setSeekImage(prepared);
     } catch (err) {
-      setSeekError(err instanceof Error ? err.message : "Could not load reference photo");
+      setSeekError(err instanceof Error ? err.message : "Could not load photo");
     }
   }
 
@@ -250,7 +250,7 @@ export default function App() {
     e.preventDefault();
     setSeekError(null);
     if (!seekText.trim() && !seekAudio && !seekImage) {
-      setSeekError("Record a voice note, attach a reference photo, or type a few words.");
+      setSeekError("Record a voice note, attach a photo, or type a few words.");
       return;
     }
 
@@ -309,21 +309,21 @@ export default function App() {
           <nav className="nav-pills" aria-label="Primary navigation">
             <button
               type="button"
-              className={`nav-pill ${view === "home" ? "active" : ""}`}
+              className={`nav-pill nav-desktop-only ${view === "home" ? "active" : ""}`}
               onClick={() => setView("home")}
             >
               Home
             </button>
             <button
               type="button"
-              className={`nav-pill ${view === "feed" ? "active" : ""}`}
+              className={`nav-pill nav-desktop-only ${view === "feed" ? "active" : ""}`}
               onClick={() => setView("feed")}
             >
-              Discovery Feed
+              Campus Finds
             </button>
             <button
               type="button"
-              className={`nav-pill ${view === "activity" ? "active" : ""}`}
+              className={`nav-pill nav-desktop-only ${view === "activity" ? "active" : ""}`}
               onClick={() => setView("activity")}
             >
               <Bell size={14} />
@@ -339,12 +339,12 @@ export default function App() {
                 title={session.user.email ?? "Signed in"}
               >
                 <User size={14} />
-                {session.user.email?.split("@")[0] ?? "Campus User"}
+                {session.user.email?.split("@")[0] ?? "Account"}
                 <LogOut size={13} />
               </button>
             ) : (
               <button type="button" className="nav-pill nav-pill-auth" onClick={() => setShowAuth(true)}>
-                Campus Login
+                Sign In
               </button>
             )}
           </nav>
@@ -364,7 +364,7 @@ export default function App() {
             >
               <h1 className="hero-title">Are you a Seeker or a Reporter?</h1>
               <p className="hero-subtitle">
-                No forms, no essays. Snap a photo if you found an item, or drop a voice note, photo, or quick words to search across campus.
+                Lost something or found an item on campus? Share a quick photo, voice note, or a few words.
               </p>
 
               <div className="role-grid">
@@ -380,10 +380,10 @@ export default function App() {
                   </div>
                   <h2>I am a Seeker</h2>
                   <p>
-                    I lost something on campus. Search with a spoken voice memo, a camera-roll photo, or a few words.
+                    I lost something on campus. Search using a voice note, a photo, or a few words.
                   </p>
                   <span className="role-cta">
-                    Search lost items <ArrowRight size={15} />
+                    Start searching <ArrowRight size={15} />
                   </span>
                 </motion.button>
 
@@ -399,10 +399,10 @@ export default function App() {
                   </div>
                   <h2>I am a Reporter</h2>
                   <p>
-                    I found an item. Snap one photo, tap the campus zone, and lock pickup details in under five seconds.
+                    I found an item. Snap one photo, choose the campus area, and submit in seconds.
                   </p>
                   <span className="role-cta" style={{ color: "var(--green)" }}>
-                    Log a found item <ArrowRight size={15} />
+                    Report found item <ArrowRight size={15} />
                   </span>
                 </motion.button>
               </div>
@@ -423,11 +423,11 @@ export default function App() {
                   <div>
                     <h1 className="panel-title">Report a Found Item</h1>
                     <p className="panel-desc">
-                      Your photo stays blurred on public feeds until the true owner verifies a hidden detail.
+                      Photos stay blurred publicly until the rightful owner confirms a detail.
                     </p>
                   </div>
                   <button type="button" className="back-btn" onClick={() => setView("home")}>
-                    <ArrowLeft size={14} /> Role Select
+                    <ArrowLeft size={14} /> Back
                   </button>
                 </div>
 
@@ -440,27 +440,24 @@ export default function App() {
                     <div className="alert-banner success">
                       <CheckCircle2 size={19} style={{ flexShrink: 0, marginTop: 2 }} />
                       <div>
-                        <strong>Logged to campus vault.</strong>{" "}
-                        {reportSuccess.embedding_status === "ready"
-                          ? `Indexed in 768-dim vector space (${reportSuccess.embedding_model ?? "omni-modal"}).`
-                          : "Saved safely; background retry worker will index the vector shortly."}
-                        {reportSuccess.notified_seekers_count > 0 && (
-                          <span> Alerted {reportSuccess.notified_seekers_count} matching seeker(s).</span>
-                        )}
+                        <strong>Item posted!</strong> Matching is active
+                        {reportSuccess.notified_seekers_count > 0
+                          ? ` and ${reportSuccess.notified_seekers_count} matching owner(s) were notified.`
+                          : " — owners searching for it will be notified automatically."}
                       </div>
                     </div>
                     {reportSuccess.duplicate_of_item_id && (
                       <div className="alert-banner warn">
                         <Sparkles size={18} style={{ flexShrink: 0, marginTop: 2 }} />
                         <div>
-                          A nearly identical object was already logged in this zone recently — linked automatically to keep the feed clean.
+                          A similar item was already reported nearby recently — we linked them together automatically.
                         </div>
                       </div>
                     )}
                   </motion.div>
                 )}
 
-                <form onSubmit={handleSubmitFound} style={{ display: "flex", flexDirection: "column", gap: 22 }}>
+                <form onSubmit={handleSubmitFound} style={{ display: "flex", flexDirection: "column", gap: 20 }}>
                   <label className={`dropzone ${foundImages ? "has-file" : ""}`}>
                     <input
                       type="file"
@@ -470,39 +467,34 @@ export default function App() {
                       onChange={handleFoundPhotoChange}
                     />
                     {foundImages ? (
-                      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 18, flexWrap: "wrap" }}>
-                        <div style={{ textAlign: "center" }}>
-                          <img
-                            src={foundImages.blurredDataUrl}
-                            alt="Public blurred preview"
-                            style={{ width: 150, height: 112, objectFit: "cover", borderRadius: 12, border: "1px solid var(--border)" }}
-                          />
-                          <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 6 }}>
-                            Public blurred view
-                          </div>
-                        </div>
-                        <div style={{ textAlign: "left", maxWidth: 260 }}>
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 16, flexWrap: "wrap" }}>
+                        <img
+                          src={foundImages.blurredDataUrl}
+                          alt="Blurred preview"
+                          style={{ width: 136, height: 102, objectFit: "cover", borderRadius: 12, border: "1px solid var(--border)" }}
+                        />
+                        <div style={{ textAlign: "left", maxWidth: 250 }}>
                           <div style={{ fontWeight: 500, fontSize: 14, color: "var(--green)", display: "flex", alignItems: "center", gap: 6 }}>
-                            <Lock size={14} /> High-res vault image ready
+                            <Lock size={14} /> Photo ready
                           </div>
                           <p style={{ margin: "6px 0 0", fontSize: 12.5, color: "var(--text-muted)", lineHeight: 1.5 }}>
-                            Only the blurred thumbnail is visible publicly. Click to replace photo.
+                            Shown blurred publicly until verified. Tap to replace photo.
                           </p>
                         </div>
                       </div>
                     ) : (
                       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
                         <Camera size={28} color="var(--blue)" />
-                        <div style={{ fontWeight: 500, fontSize: 15 }}>Tap to snap or drop a photo</div>
+                        <div style={{ fontWeight: 500, fontSize: 15 }}>Tap to take or upload a photo</div>
                         <div style={{ fontSize: 13, color: "var(--text-muted)" }}>
-                          No descriptions needed — vectors preserve every scratch and sticker
+                          No description needed
                         </div>
                       </div>
                     )}
                   </label>
 
                   <div>
-                    <span className="field-label">Where on campus did you find it?</span>
+                    <span className="field-label">Where did you find it?</span>
                     <div className="zone-grid">
                       {zones.map((z) => (
                         <button
@@ -520,7 +512,7 @@ export default function App() {
 
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14 }}>
                     <div>
-                      <label className="field-label">Pickup / custody desk</label>
+                      <label className="field-label">Pickup desk</label>
                       <input
                         type="text"
                         className="text-input"
@@ -530,25 +522,25 @@ export default function App() {
                       />
                     </div>
                     <div>
-                      <label className="field-label">Contact (hidden until verified, optional)</label>
+                      <label className="field-label">Your contact (optional, hidden until verified)</label>
                       <input
                         type="text"
                         className="text-input"
                         value={reporterContact}
                         onChange={(e) => setReporterContact(e.target.value)}
-                        placeholder="Ext / email / room"
+                        placeholder="Phone / email / room"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="field-label">Hidden verification cue (optional)</label>
+                    <label className="field-label">Secret detail check (optional)</label>
                     <input
                       type="text"
                       className="text-input"
                       value={secretCue}
                       onChange={(e) => setSecretCue(e.target.value)}
-                      placeholder="Optional 2-word secret detail only the owner knows (e.g. 'cat sticker')"
+                      placeholder="Optional detail only the owner knows (e.g. 'cat sticker')"
                     />
                   </div>
 
@@ -556,7 +548,7 @@ export default function App() {
 
                   <button type="submit" className="primary-btn" disabled={reporting}>
                     {reporting ? <Loader2 size={17} className="spin" /> : <Upload size={17} />}
-                    {reporting ? "Projecting into vector space..." : "Log Found Item"}
+                    {reporting ? "Submitting..." : "Submit Found Item"}
                   </button>
                 </form>
               </div>
@@ -570,18 +562,18 @@ export default function App() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.25 }}
-              style={{ maxWidth: 860, margin: "0 auto", display: "flex", flexDirection: "column", gap: 24 }}
+              style={{ maxWidth: 860, margin: "0 auto", display: "flex", flexDirection: "column", gap: 22 }}
             >
               <div className="panel-card">
                 <div className="panel-header">
                   <div>
-                    <h1 className="panel-title">Search for Your Lost Item</h1>
+                    <h1 className="panel-title">Find Your Lost Item</h1>
                     <p className="panel-desc">
-                      Drop a voice memo, a camera-roll photo, or a few words — or combine them.
+                      Use a voice note, a reference photo, or a few words — or combine them.
                     </p>
                   </div>
                   <button type="button" className="back-btn" onClick={() => setView("home")}>
-                    <ArrowLeft size={14} /> Role Select
+                    <ArrowLeft size={14} /> Back
                   </button>
                 </div>
 
@@ -590,7 +582,7 @@ export default function App() {
 
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 14 }}>
                     <div>
-                      <label className="field-label">Quick text fragment (optional)</label>
+                      <label className="field-label">Short clue (optional)</label>
                       <input
                         type="text"
                         className="text-input"
@@ -602,9 +594,9 @@ export default function App() {
 
                     <div>
                       <label className="field-label">Reference photo (optional)</label>
-                      <label className="secondary-btn" style={{ width: "100%", height: 44, justifyContent: "center", cursor: "pointer" }}>
+                      <label className="secondary-btn" style={{ width: "100%", height: 46, justifyContent: "center", cursor: "pointer" }}>
                         <Upload size={15} />
-                        {seekImage ? "Reference photo ready" : "Upload camera-roll photo"}
+                        {seekImage ? "Photo attached" : "Upload a photo"}
                         <input type="file" accept="image/*" hidden onChange={handleSeekPhotoChange} />
                       </label>
                     </div>
@@ -620,14 +612,14 @@ export default function App() {
                   )}
 
                   <div>
-                    <span className="field-label">Campus zone (optional)</span>
+                    <span className="field-label">Campus area (optional)</span>
                     <div className="zone-grid">
                       <button
                         type="button"
                         className={`chip-btn ${seekZone === "" ? "selected" : ""}`}
                         onClick={() => setSeekZone("")}
                       >
-                        All Campus Zones
+                        All Areas
                       </button>
                       {zones.map((z) => (
                         <button
@@ -666,7 +658,7 @@ export default function App() {
                     </div>
 
                     <div>
-                      <label className="field-label">Instant alert email (optional)</label>
+                      <label className="field-label">Alert email (optional)</label>
                       <input
                         type="email"
                         className="text-input"
@@ -681,7 +673,7 @@ export default function App() {
 
                   <button type="submit" className="primary-btn" disabled={seeking}>
                     {seeking ? <Loader2 size={17} className="spin" /> : <Search size={17} />}
-                    {seeking ? "Searching 768-dim latent space..." : "Find Matching Items"}
+                    {seeking ? "Searching campus items..." : "Find Matches"}
                   </button>
                 </form>
               </div>
@@ -690,14 +682,14 @@ export default function App() {
                 <motion.div
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  style={{ display: "flex", flexDirection: "column", gap: 22 }}
+                  style={{ display: "flex", flexDirection: "column", gap: 20 }}
                 >
                   {seekResult.high_confidence_alerts.length > 0 && (
                     <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                       <div className="alert-banner success">
                         <Sparkles size={18} style={{ flexShrink: 0, marginTop: 2 }} />
                         <div>
-                          <strong>High-confidence match found!</strong> Verify one physical detail below to unlock the pickup desk.
+                          <strong>Strong match found!</strong> Confirm one detail below to unlock the pickup desk.
                         </div>
                       </div>
                       <div className="cards-grid">
@@ -723,11 +715,11 @@ export default function App() {
 
                   <div>
                     <h2 style={{ margin: "0 0 12px", fontSize: 18, fontWeight: 600 }}>
-                      Discovery Feed ({seekResult.discovery_feed.length})
+                      Possible Matches ({seekResult.discovery_feed.length})
                     </h2>
                     {seekResult.discovery_feed.length === 0 && seekResult.high_confidence_alerts.length === 0 ? (
                       <div className="panel-card" style={{ textAlign: "center", color: "var(--text-muted)" }}>
-                        No items match your spatiotemporal window yet. Your search is saved — we will notify you if a matching item is logged later.
+                        No matching items found yet. Your search is saved and we will notify you if something matching turns up.
                       </div>
                     ) : (
                       <div className="cards-grid">
@@ -762,12 +754,12 @@ export default function App() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.25 }}
-              style={{ display: "flex", flexDirection: "column", gap: 20 }}
+              style={{ display: "flex", flexDirection: "column", gap: 18 }}
             >
               <div className="panel-header" style={{ marginBottom: 0 }}>
                 <div>
-                  <h1 className="panel-title">Campus Discovery Feed</h1>
-                  <p className="panel-desc">All photos remain blurred until ownership is verified.</p>
+                  <h1 className="panel-title">Campus Finds</h1>
+                  <p className="panel-desc">Photos remain blurred until ownership is confirmed.</p>
                 </div>
                 <button type="button" className="secondary-btn" onClick={() => loadFeed(feedZone)}>
                   <RefreshCw size={14} className={feedLoading ? "spin" : ""} />
@@ -781,7 +773,7 @@ export default function App() {
                   className={`chip-btn ${feedZone === "" ? "selected" : ""}`}
                   onClick={() => setFeedZone("")}
                 >
-                  All Zones
+                  All Areas
                 </button>
                 {zones.map((z) => (
                   <button
@@ -798,11 +790,11 @@ export default function App() {
               {feedLoading ? (
                 <div style={{ padding: 48, textAlign: "center", color: "var(--text-muted)" }}>
                   <Loader2 size={24} className="spin" style={{ margin: "0 auto 10px" }} />
-                  Loading campus feed...
+                  Loading items...
                 </div>
               ) : feedItems.length === 0 ? (
                 <div className="panel-card" style={{ textAlign: "center", color: "var(--text-muted)" }}>
-                  No open found items in this zone right now.
+                  No unclaimed items reported in this area right now.
                 </div>
               ) : (
                 <div className="cards-grid">
@@ -816,7 +808,7 @@ export default function App() {
                       <div className="item-thumb-wrap">
                         <img src={item.blurred_url} alt="Found item preview" className="item-thumb-blurred" />
                         <div className="lock-pill">
-                          <Lock size={12} /> Blurred preview
+                          <Lock size={12} /> Protected photo
                         </div>
                       </div>
                       <div className="item-body">
@@ -839,7 +831,7 @@ export default function App() {
                           }
                         >
                           <ShieldCheck size={15} />
-                          Verify &amp; Unlock
+                          Verify &amp; Claim
                         </button>
                       </div>
                     </motion.div>
@@ -856,40 +848,23 @@ export default function App() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.25 }}
-              style={{ display: "flex", flexDirection: "column", gap: 20 }}
+              style={{ display: "flex", flexDirection: "column", gap: 18 }}
             >
               <div className="panel-header" style={{ marginBottom: 0 }}>
                 <div>
-                  <h1 className="panel-title">Your Campus Activity</h1>
-                  <p className="panel-desc">Track match alerts, ownership claims, and items you reported.</p>
+                  <h1 className="panel-title">Your Activity</h1>
+                  <p className="panel-desc">Track match alerts, claims, and items you reported.</p>
                 </div>
-                <div style={{ display: "flex", gap: 8 }}>
-                  <button
-                    type="button"
-                    className="secondary-btn"
-                    onClick={async () => {
-                      await api.retryEmbeddings();
-                      loadActivity();
-                    }}
-                  >
-                    <RefreshCw size={14} /> Retry Pending Vectors
-                  </button>
-                  <button type="button" className="secondary-btn" onClick={loadActivity}>
-                    Refresh
-                  </button>
-                </div>
+                <button type="button" className="secondary-btn" onClick={loadActivity}>
+                  <RefreshCw size={14} className={activityLoading ? "spin" : ""} />
+                  Refresh
+                </button>
               </div>
-
-              {activityLoading && (
-                <div style={{ padding: 40, textAlign: "center", color: "var(--text-muted)" }}>
-                  <Loader2 size={22} className="spin" />
-                </div>
-              )}
 
               {unlockedClaim && (
                 <div className="panel-card" style={{ borderColor: "var(--green)" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-                    <strong style={{ color: "var(--green)" }}>Unlocked Pickup Coordinates</strong>
+                    <strong style={{ color: "var(--green)" }}>Pickup Details</strong>
                     <button type="button" className="back-btn" onClick={() => setUnlockedClaim(null)}>
                       Close
                     </button>
@@ -913,7 +888,7 @@ export default function App() {
               )}
 
               {activity && (
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 18 }}>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 16 }}>
                   <div className="panel-card">
                     <h2 style={{ margin: "0 0 14px", fontSize: 17, fontWeight: 600 }}>
                       Match Alerts ({activity.notifications.length})
@@ -930,7 +905,7 @@ export default function App() {
                             <div style={{ flex: 1, fontSize: 13 }}>
                               <div style={{ fontWeight: 600 }}>{n.zone_name}</div>
                               <div style={{ color: "var(--text-muted)" }}>
-                                {n.confidence_tier} match · {formatRelative(n.created_at)}
+                                Possible match · {formatRelative(n.created_at)}
                               </div>
                             </div>
                             {n.blurred_url && (
@@ -961,7 +936,7 @@ export default function App() {
                       My Claims ({activity.my_claims.length})
                     </h2>
                     {activity.my_claims.length === 0 ? (
-                      <p style={{ margin: 0, fontSize: 13.5, color: "var(--text-muted)" }}>No ownership claims submitted yet.</p>
+                      <p style={{ margin: 0, fontSize: 13.5, color: "var(--text-muted)" }}>No claims submitted yet.</p>
                     ) : (
                       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                         {activity.my_claims.map((c) => (
@@ -988,7 +963,7 @@ export default function App() {
                                         : "var(--amber)",
                                 }}
                               >
-                                {c.status.replace("_", " ")}
+                                {c.status === "verified" ? "Approved" : c.status === "rejected" ? "Declined" : "Under review"}
                               </span>
                             </div>
                             {c.proof_text && <div style={{ color: "var(--text-muted)", marginTop: 4 }}>{c.proof_text}</div>}
@@ -1010,7 +985,7 @@ export default function App() {
 
                   <div className="panel-card">
                     <h2 style={{ margin: "0 0 14px", fontSize: 17, fontWeight: 600 }}>
-                      Incoming Claims on My Found Items ({activity.incoming_claims.length})
+                      Claims to Review ({activity.incoming_claims.length})
                     </h2>
                     {activity.incoming_claims.length === 0 ? (
                       <p style={{ margin: 0, fontSize: 13.5, color: "var(--text-muted)" }}>No pending claims to review.</p>
@@ -1019,17 +994,17 @@ export default function App() {
                         {activity.incoming_claims.map((ic) => (
                           <div key={ic.id} style={{ padding: 12, borderRadius: 14, background: "var(--surface-subtle)", fontSize: 13 }}>
                             <div style={{ fontWeight: 500 }}>
-                              Proof: {ic.proof_text || ic.proof_modalities.join(", ")}
+                              Detail shared: {ic.proof_text || "Voice or photo provided"}
                             </div>
                             <div style={{ color: "var(--text-muted)", marginTop: 4 }}>
-                              Status: {ic.status.replace("_", " ")}
+                              Status: {ic.status === "verified" ? "Approved" : ic.status === "rejected" ? "Declined" : "Needs confirmation"}
                             </div>
                             {ic.status === "pending_review" && (
                               <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
                                 <button
                                   type="button"
                                   className="primary-btn"
-                                  style={{ padding: "6px 14px", fontSize: 12.5 }}
+                                  style={{ padding: "6px 14px", minHeight: 36, fontSize: 12.5 }}
                                   onClick={() => handleDecision(ic.id, "approve")}
                                 >
                                   Approve
@@ -1037,10 +1012,10 @@ export default function App() {
                                 <button
                                   type="button"
                                   className="secondary-btn"
-                                  style={{ padding: "6px 14px", fontSize: 12.5 }}
+                                  style={{ padding: "6px 14px", minHeight: 36, fontSize: 12.5 }}
                                   onClick={() => handleDecision(ic.id, "reject")}
                                 >
-                                  Reject
+                                  Decline
                                 </button>
                               </div>
                             )}
@@ -1055,6 +1030,44 @@ export default function App() {
           )}
         </AnimatePresence>
       </main>
+
+      <nav className="mobile-bottom-nav" aria-label="Mobile navigation">
+        <button
+          type="button"
+          className={`mobile-tab-btn ${view === "home" ? "active" : ""}`}
+          onClick={() => setView("home")}
+        >
+          <Home size={19} />
+          <span>Home</span>
+        </button>
+        <button
+          type="button"
+          className={`mobile-tab-btn ${view === "seeker" ? "active" : ""}`}
+          onClick={() => setView("seeker")}
+        >
+          <Search size={19} />
+          <span>Search</span>
+        </button>
+        <button
+          type="button"
+          className={`mobile-tab-btn ${view === "feed" ? "active" : ""}`}
+          onClick={() => setView("feed")}
+        >
+          <LayoutGrid size={19} />
+          <span>Finds</span>
+        </button>
+        <button
+          type="button"
+          className={`mobile-tab-btn ${view === "activity" ? "active" : ""}`}
+          onClick={() => setView("activity")}
+        >
+          <Bell size={19} />
+          <span>Activity</span>
+          {unreadAlertsCount > 0 && (
+            <span className="dot-badge" style={{ position: "absolute", top: 6, right: "28%" }} />
+          )}
+        </button>
+      </nav>
 
       <AnimatePresence>
         {verifyTarget && (
@@ -1082,7 +1095,7 @@ function MatchCard({ item, onVerify }: { item: SeekMatchItem; onVerify: () => vo
           {item.display_confidence_pct}% match
         </span>
         <div className="lock-pill">
-          <Lock size={12} /> Blind check required
+          <Lock size={12} /> Protected photo
         </div>
       </div>
       <div className="item-body">
@@ -1090,14 +1103,19 @@ function MatchCard({ item, onVerify }: { item: SeekMatchItem; onVerify: () => vo
         <div style={{ fontSize: 12.5, color: "var(--text-muted)" }}>
           Found {formatRelative(item.found_at)} ·{" "}
           {item.zone_proximity === "exact"
-            ? "Exact zone"
+            ? "Same area"
             : item.zone_proximity === "adjacent"
-              ? "Nearby zone"
+              ? "Nearby area"
               : "Campus-wide"}
         </div>
-        <button type="button" className="primary-btn" style={{ marginTop: "auto", padding: "9px 16px", fontSize: 13.5 }} onClick={onVerify}>
+        <button
+          type="button"
+          className="primary-btn"
+          style={{ marginTop: "auto", padding: "10px 16px", minHeight: 42, fontSize: 13.5 }}
+          onClick={onVerify}
+        >
           <ShieldCheck size={15} />
-          Verify &amp; Unlock
+          Verify &amp; Claim
         </button>
       </div>
     </motion.div>

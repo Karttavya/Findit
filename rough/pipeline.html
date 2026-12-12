@@ -1,0 +1,933 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FINDit — Pipeline Presentation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #090d16;
+        --surface: #111827;
+        --surface-2: #172033;
+        --border: rgba(255, 255, 255, 0.1);
+        --border-strong: rgba(255, 255, 255, 0.18);
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --blue: #60a5fa;
+        --blue-soft: rgba(96, 165, 250, 0.14);
+        --green: #34d399;
+        --green-soft: rgba(52, 211, 153, 0.14);
+        --amber: #fbbf24;
+        --amber-soft: rgba(251, 191, 36, 0.14);
+        --purple: #c084fc;
+        --purple-soft: rgba(192, 132, 252, 0.14);
+        --orange: #fb923c;
+        --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.45);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        -webkit-font-smoothing: antialiased;
+        overflow: hidden;
+      }
+
+      .deck {
+        display: flex;
+        width: 100vw;
+        height: 100dvh;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-snap-type: x mandatory;
+        scroll-behavior: smooth;
+        scrollbar-width: none;
+      }
+
+      .deck::-webkit-scrollbar {
+        display: none;
+      }
+
+      .slide {
+        flex: 0 0 100vw;
+        width: 100vw;
+        height: 100dvh;
+        scroll-snap-align: start;
+        padding: 36px 48px 96px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        background:
+          radial-gradient(circle at 12% 18%, rgba(59, 130, 246, 0.12), transparent 36%),
+          radial-gradient(circle at 88% 82%, rgba(16, 185, 129, 0.08), transparent 38%),
+          var(--bg);
+        overflow-y: auto;
+      }
+
+      .slide-inner {
+        width: 100%;
+        max-width: 1180px;
+        display: flex;
+        flex-direction: column;
+        gap: 26px;
+      }
+
+      .slide-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .brand-mark {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #2563eb, #3b82f6);
+        display: grid;
+        place-items: center;
+        color: #fff;
+        box-shadow: 0 8px 24px rgba(37, 99, 235, 0.35);
+      }
+
+      h1,
+      h2 {
+        margin: 0;
+        font-weight: 600;
+        letter-spacing: -0.025em;
+        color: var(--text);
+      }
+
+      h1 {
+        font-size: clamp(24px, 3.6vw, 38px);
+      }
+
+      h2 {
+        font-size: clamp(22px, 3vw, 30px);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .slide-num {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--muted);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 6px 14px;
+      }
+
+      .logo-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .product-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        box-shadow: var(--shadow-lg);
+        transition: transform 0.2s ease, border-color 0.2s ease;
+      }
+
+      .product-card:hover {
+        transform: translateY(-3px);
+        border-color: var(--border-strong);
+      }
+
+      .product-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 13px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+      }
+
+      .product-icon svg,
+      .node-logo svg {
+        width: 22px;
+        height: 22px;
+      }
+
+      .product-card strong {
+        display: block;
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .product-card span {
+        display: block;
+        font-size: 12.5px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+
+      .overview-strip {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .overview-step {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        cursor: pointer;
+        transition: border-color 0.2s ease, transform 0.2s ease;
+      }
+
+      .overview-step:hover {
+        border-color: var(--blue);
+        transform: translateY(-2px);
+      }
+
+      .overview-step strong {
+        font-size: 14.5px;
+        font-weight: 600;
+      }
+
+      .overview-step small {
+        display: block;
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+
+      .flow-row {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 16px;
+        align-items: stretch;
+      }
+
+      .flow-row.four {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .flow-row.three {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .node {
+        position: relative;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+        box-shadow: var(--shadow-lg);
+        transition: transform 0.2s ease, border-color 0.2s ease;
+      }
+
+      .node:hover {
+        transform: translateY(-3px);
+        border-color: var(--blue);
+      }
+
+      .node-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .node-logo {
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        display: grid;
+        place-items: center;
+      }
+
+      .node-tag {
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--blue-soft);
+        color: var(--blue);
+      }
+
+      .node-tag.green {
+        background: var(--green-soft);
+        color: var(--green);
+      }
+
+      .node-tag.amber {
+        background: var(--amber-soft);
+        color: var(--amber);
+      }
+
+      .node-tag.purple {
+        background: var(--purple-soft);
+        color: var(--purple);
+      }
+
+      .node h3 {
+        margin: 0;
+        font-size: 15.5px;
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .node p {
+        margin: 0;
+        font-size: 12.5px;
+        line-height: 1.5;
+        color: var(--muted);
+      }
+
+      .visual-box {
+        margin-top: auto;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: 13px;
+        padding: 10px;
+        display: grid;
+        place-items: center;
+      }
+
+      .split-visual {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        width: 100%;
+      }
+
+      .mini-frame {
+        border-radius: 9px;
+        padding: 8px 6px;
+        text-align: center;
+        font-size: 11px;
+        font-weight: 500;
+        border: 1px solid var(--border);
+      }
+
+      .mini-frame.blur {
+        background: rgba(96, 165, 250, 0.14);
+        color: var(--blue);
+      }
+
+      .mini-frame.locked {
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text);
+      }
+
+      .arrow-right::after {
+        content: "";
+        position: absolute;
+        right: -13px;
+        top: 50%;
+        width: 8px;
+        height: 8px;
+        border-top: 2px solid #475569;
+        border-right: 2px solid #475569;
+        transform: translateY(-50%) rotate(45deg);
+      }
+
+      .two-col {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+
+      .sub-card {
+        background: rgba(17, 24, 39, 0.72);
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .dock {
+        position: fixed;
+        left: 50%;
+        bottom: 20px;
+        transform: translateX(-50%);
+        z-index: 50;
+        background: rgba(17, 24, 39, 0.88);
+        backdrop-filter: blur(14px);
+        border: 1px solid var(--border-strong);
+        border-radius: 999px;
+        padding: 6px 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: var(--shadow-lg);
+      }
+
+      .dock-btn {
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 500;
+        padding: 7px 12px;
+        border-radius: 999px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: background 0.16s ease, color 0.16s ease;
+      }
+
+      .dock-btn:hover {
+        background: rgba(255, 255, 255, 0.07);
+        color: var(--text);
+      }
+
+      .dock-btn.active {
+        background: var(--blue);
+        color: #fff;
+      }
+
+      @media (max-width: 1024px) {
+        .slide {
+          padding: 24px 20px 92px;
+          align-items: flex-start;
+        }
+        .logo-grid,
+        .overview-strip,
+        .flow-row,
+        .flow-row.four,
+        .flow-row.three,
+        .two-col {
+          grid-template-columns: 1fr 1fr;
+        }
+        .arrow-right::after {
+          display: none;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .logo-grid,
+        .overview-strip,
+        .flow-row,
+        .flow-row.four,
+        .flow-row.three,
+        .two-col {
+          grid-template-columns: 1fr;
+        }
+        .dock {
+          width: calc(100vw - 24px);
+          justify-content: space-between;
+        }
+        .dock-label {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="deck" id="deck">
+      <!-- Slide 1: Stack Overview -->
+      <section class="slide" data-slide="0">
+        <div class="slide-inner">
+          <div class="slide-header">
+            <div class="brand">
+              <div class="brand-mark" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+                </svg>
+              </div>
+              <h1>FINDit Architecture &amp; Pipeline</h1>
+            </div>
+            <span class="slide-num">1 / 4</span>
+          </div>
+
+          <div class="logo-grid">
+            <div class="product-card">
+              <div class="product-icon">
+                <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="2.2" fill="#38BDF8"/><ellipse cx="12" cy="12" rx="10" ry="4.2" stroke="#38BDF8" stroke-width="1.5"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(60 12 12)" stroke="#38BDF8" stroke-width="1.5"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(120 12 12)" stroke="#38BDF8" stroke-width="1.5"/></svg>
+              </div>
+              <div>
+                <strong>React + Vite</strong>
+                <span>Poppins UI, Blur &amp; WAV</span>
+              </div>
+            </div>
+
+            <div class="product-card">
+              <div class="product-icon">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M18.6 15.8H6.1a3.1 3.1 0 0 1-.4-6.2 4.6 4.6 0 0 1 8.8-1.4 3.5 3.5 0 0 1 4.1 3.4 2.1 2.1 0 0 1 0 4.2Z" fill="#F38020"/></svg>
+              </div>
+              <div>
+                <strong>Cloudflare Workers</strong>
+                <span>Edge Runtime + 15m Cron</span>
+              </div>
+            </div>
+
+            <div class="product-card">
+              <div class="product-icon">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 2L4 7v10l8 5 8-5V7l-8-5Z" fill="#FB923C"/><circle cx="12" cy="12" r="3" fill="#090D16"/></svg>
+              </div>
+              <div>
+                <strong>Hono API</strong>
+                <span>REST + Static Assets</span>
+              </div>
+            </div>
+
+            <div class="product-card">
+              <div class="product-icon">
+                <svg viewBox="0 0 24 24" fill="none"><circle cx="8" cy="16" r="4" fill="#2DD4BF"/><rect x="13" y="4" width="7" height="16" rx="3.5" fill="#F87171"/><circle cx="8" cy="7.5" r="3" fill="#FACC15"/></svg>
+              </div>
+              <div>
+                <strong>Jina Omni Nano</strong>
+                <span>768-dim Primary Engine</span>
+              </div>
+            </div>
+
+            <div class="product-card">
+              <div class="product-icon">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 2c.7 5 5 9.3 10 10-5 .7-9.3 5-10 10-.7-5-5-9.3-10-10 5-.7 9.3-5 10-10Z" fill="#60A5FA"/></svg>
+              </div>
+              <div>
+                <strong>Gemini Embedding 2</strong>
+                <span>768-dim Cloud Fallback</span>
+              </div>
+            </div>
+
+            <div class="product-card">
+              <div class="product-icon">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M13.3 21.3c-.5.7-1.6.3-1.6-.5v-7.6H5.2c-.8 0-1.3-.9-.8-1.6L11.7 2.7c.5-.7 1.6-.3 1.6.5v7.6h6.5c.8 0 1.3.9.8 1.6l-7.3 8.9Z" fill="#3ECF8E"/></svg>
+              </div>
+              <div>
+                <strong>Supabase + pgvector</strong>
+                <span>HNSW, Storage, Edge Auth</span>
+              </div>
+            </div>
+
+            <div class="product-card">
+              <div class="product-icon">
+                <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="3" fill="#E2E8F0"/><path d="M4 7l8 6 8-6" stroke="#0F172A" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </div>
+              <div>
+                <strong>Resend</strong>
+                <span>Instant Match Alerts</span>
+              </div>
+            </div>
+
+            <div class="product-card">
+              <div class="product-icon">
+                <svg viewBox="0 0 24 24" fill="#F8FAFC"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03a9.56 9.56 0 0 1 5 0c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.7-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+              </div>
+              <div>
+                <strong>GitHub CI/CD</strong>
+                <span>Auto-Deploy on Push</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="overview-strip">
+            <div class="overview-step" onclick="goToSlide(1)">
+              <div>
+                <strong>1. Reporter Flow</strong>
+                <small>Photo, blur &amp; index</small>
+              </div>
+              <span class="node-tag green">Slide 2</span>
+            </div>
+            <div class="overview-step" onclick="goToSlide(2)">
+              <div>
+                <strong>2. Seeker Flow</strong>
+                <small>Voice/photo &amp; causal search</small>
+              </div>
+              <span class="node-tag">Slide 3</span>
+            </div>
+            <div class="overview-step" onclick="goToSlide(3)">
+              <div>
+                <strong>3. Blind Gate</strong>
+                <small>Detail proof &amp; desk unlock</small>
+              </div>
+              <span class="node-tag purple">Slide 4</span>
+            </div>
+            <div class="overview-step" onclick="goToSlide(3)">
+              <div>
+                <strong>4. Resilience</strong>
+                <small>15m Cron &amp; GitHub deploy</small>
+              </div>
+              <span class="node-tag amber">Slide 4</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 2: Reporter Flow -->
+      <section class="slide" data-slide="1">
+        <div class="slide-inner">
+          <div class="slide-header">
+            <h2>
+              <span class="node-logo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              </span>
+              Reporter Flow
+            </h2>
+            <span class="slide-num">2 / 4</span>
+          </div>
+
+          <div class="flow-row">
+            <article class="node arrow-right">
+              <div class="node-head">
+                <span class="node-logo">
+                  <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="2.2" fill="#38BDF8"/><ellipse cx="12" cy="12" rx="10" ry="4.2" stroke="#38BDF8" stroke-width="1.5"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(60 12 12)" stroke="#38BDF8" stroke-width="1.5"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(120 12 12)" stroke="#38BDF8" stroke-width="1.5"/></svg>
+                </span>
+                <span class="node-tag green">React</span>
+              </div>
+              <h3>Snap &amp; Split</h3>
+              <p>Captures photo, campus zone, and creates 24px blur.</p>
+              <div class="visual-box">
+                <div class="split-visual">
+                  <div class="mini-frame blur">24px Blur</div>
+                  <div class="mini-frame locked">Raw Photo</div>
+                </div>
+              </div>
+            </article>
+
+            <article class="node arrow-right">
+              <div class="node-head">
+                <span class="node-logo">
+                  <svg viewBox="0 0 24 24" fill="none"><path d="M18.6 15.8H6.1a3.1 3.1 0 0 1-.4-6.2 4.6 4.6 0 0 1 8.8-1.4 3.5 3.5 0 0 1 4.1 3.4 2.1 2.1 0 0 1 0 4.2Z" fill="#F38020"/></svg>
+                </span>
+                <span class="node-tag">Hono</span>
+              </div>
+              <h3>Edge Ingest</h3>
+              <p>POST /api/found receives image without captions.</p>
+              <div class="visual-box">
+                <svg width="100%" height="40" viewBox="0 0 160 40" fill="none">
+                  <rect x="6" y="8" width="44" height="24" rx="7" fill="rgba(96,165,250,0.16)" stroke="#60A5FA"/>
+                  <text x="28" y="23" text-anchor="middle" font-size="9" font-family="Poppins" fill="#60A5FA">Photo</text>
+                  <path d="M56 20h18" stroke="#64748B" stroke-width="1.8" stroke-linecap="round"/>
+                  <rect x="80" y="8" width="74" height="24" rx="7" fill="rgba(251,146,60,0.16)" stroke="#FB923C"/>
+                  <text x="117" y="23" text-anchor="middle" font-size="9" font-family="Poppins" fill="#FB923C">Workers Edge</text>
+                </svg>
+              </div>
+            </article>
+
+            <article class="node arrow-right">
+              <div class="node-head">
+                <span class="node-logo">
+                  <svg viewBox="0 0 24 24" fill="none"><circle cx="8" cy="16" r="4" fill="#2DD4BF"/><rect x="13" y="4" width="7" height="16" rx="3.5" fill="#F87171"/><circle cx="8" cy="7.5" r="3" fill="#FACC15"/></svg>
+                </span>
+                <span class="node-tag purple">768-dim</span>
+              </div>
+              <h3>Vector Projection</h3>
+              <p>jina-embeddings-v5-omni-nano (retrieval.passage).</p>
+              <div class="visual-box">
+                <svg width="100%" height="40" viewBox="0 0 160 40" fill="none">
+                  <circle cx="24" cy="20" r="12" fill="rgba(192,132,252,0.16)" stroke="#C084FC"/>
+                  <circle cx="21" cy="17" r="2.2" fill="#C084FC"/>
+                  <circle cx="28" cy="23" r="2.2" fill="#60A5FA"/>
+                  <path d="M42 20h16" stroke="#64748B" stroke-width="1.8"/>
+                  <rect x="64" y="9" width="90" height="22" rx="6" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.14)"/>
+                  <text x="109" y="23" text-anchor="middle" font-size="8.5" font-family="Poppins" fill="#CBD5E1">[0.14, -0.08, ...]</text>
+                </svg>
+              </div>
+            </article>
+
+            <article class="node arrow-right">
+              <div class="node-head">
+                <span class="node-logo">
+                  <svg viewBox="0 0 24 24" fill="none"><path d="M13.3 21.3c-.5.7-1.6.3-1.6-.5v-7.6H5.2c-.8 0-1.3-.9-.8-1.6L11.7 2.7c.5-.7 1.6-.3 1.6.5v7.6h6.5c.8 0 1.3.9.8 1.6l-7.3 8.9Z" fill="#3ECF8E"/></svg>
+                </span>
+                <span class="node-tag green">Vault</span>
+              </div>
+              <h3>Split Storage &amp; Dedup</h3>
+              <p>ECDSA vault-gateway stores buckets &amp; flags duplicates.</p>
+              <div class="visual-box">
+                <div class="split-visual">
+                  <div class="mini-frame blur">Public Blur</div>
+                  <div class="mini-frame locked">RLS Secrets</div>
+                </div>
+              </div>
+            </article>
+
+            <article class="node">
+              <div class="node-head">
+                <span class="node-logo">
+                  <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="3" fill="#E2E8F0"/><path d="M4 7l8 6 8-6" stroke="#0F172A" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </span>
+                <span class="node-tag amber">Resend</span>
+              </div>
+              <h3>Reverse Match</h3>
+              <p>Notifies waiting seekers when similarity matches.</p>
+              <div class="visual-box">
+                <svg width="100%" height="40" viewBox="0 0 160 40" fill="none">
+                  <rect x="10" y="8" width="140" height="24" rx="12" fill="rgba(52,211,153,0.16)" stroke="#34D399"/>
+                  <text x="80" y="23" text-anchor="middle" font-size="9" font-family="Poppins" fill="#34D399">Match Email Sent</text>
+                </svg>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 3: Seeker Flow -->
+      <section class="slide" data-slide="2">
+        <div class="slide-inner">
+          <div class="slide-header">
+            <h2>
+              <span class="node-logo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+              </span>
+              Seeker Flow
+            </h2>
+            <span class="slide-num">3 / 4</span>
+          </div>
+
+          <div class="flow-row four">
+            <article class="node arrow-right">
+              <div class="node-head">
+                <span class="node-logo">
+                  <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="2.2" fill="#38BDF8"/><ellipse cx="12" cy="12" rx="10" ry="4.2" stroke="#38BDF8" stroke-width="1.5"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(60 12 12)" stroke="#38BDF8" stroke-width="1.5"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(120 12 12)" stroke="#38BDF8" stroke-width="1.5"/></svg>
+                </span>
+                <span class="node-tag">Voice / Photo / Text</span>
+              </div>
+              <h3>Memory Fragment</h3>
+              <p>16kHz WAV voice note, camera-roll photo, or text clue.</p>
+              <div class="visual-box">
+                <svg width="100%" height="40" viewBox="0 0 160 40" fill="none">
+                  <rect x="8" y="14" width="4" height="12" rx="2" fill="#60A5FA"/>
+                  <rect x="16" y="8" width="4" height="24" rx="2" fill="#60A5FA"/>
+                  <rect x="24" y="11" width="4" height="18" rx="2" fill="#60A5FA"/>
+                  <rect x="32" y="6" width="4" height="28" rx="2" fill="#60A5FA"/>
+                  <rect x="40" y="13" width="4" height="14" rx="2" fill="#60A5FA"/>
+                  <rect x="54" y="8" width="44" height="24" rx="6" fill="rgba(96,165,250,0.16)"/>
+                  <text x="76" y="23" text-anchor="middle" font-size="8.5" font-family="Poppins" fill="#60A5FA">Photo</text>
+                  <rect x="104" y="8" width="48" height="24" rx="6" fill="rgba(255,255,255,0.06)"/>
+                  <text x="128" y="23" text-anchor="middle" font-size="8.5" font-family="Poppins" fill="#E2E8F0">Words</text>
+                </svg>
+              </div>
+            </article>
+
+            <article class="node arrow-right">
+              <div class="node-head">
+                <span class="node-logo">
+                  <svg viewBox="0 0 24 24" fill="none"><path d="M12 2c.7 5 5 9.3 10 10-5 .7-9.3 5-10 10-.7-5-5-9.3-10-10 5-.7 9.3-5 10-10Z" fill="#60A5FA"/></svg>
+                </span>
+                <span class="node-tag purple">Jina + Gemini</span>
+              </div>
+              <h3>Query Embedding</h3>
+              <p>retrieval.query fused across inputs, with Gemini fallback.</p>
+              <div class="visual-box">
+                <svg width="100%" height="40" viewBox="0 0 160 40" fill="none">
+                  <rect x="6" y="8" width="66" height="24" rx="6" fill="rgba(52,211,153,0.16)"/>
+                  <text x="39" y="23" text-anchor="middle" font-size="8.5" font-family="Poppins" fill="#34D399">Jina Primary</text>
+                  <path d="M76 20h10" stroke="#64748B" stroke-width="1.6"/>
+                  <rect x="90" y="8" width="64" height="24" rx="6" fill="rgba(96,165,250,0.16)"/>
+                  <text x="122" y="23" text-anchor="middle" font-size="8.5" font-family="Poppins" fill="#60A5FA">Gemini 2</text>
+                </svg>
+              </div>
+            </article>
+
+            <article class="node arrow-right">
+              <div class="node-head">
+                <span class="node-logo">
+                  <svg viewBox="0 0 24 24" fill="none"><path d="M13.3 21.3c-.5.7-1.6.3-1.6-.5v-7.6H5.2c-.8 0-1.3-.9-.8-1.6L11.7 2.7c.5-.7 1.6-.3 1.6.5v7.6h6.5c.8 0 1.3.9.8 1.6l-7.3 8.9Z" fill="#3ECF8E"/></svg>
+                </span>
+                <span class="node-tag green">pgvector HNSW</span>
+              </div>
+              <h3>Spatiotemporal Gate</h3>
+              <p>Causal timestamp boundary + zone proximity before ranking.</p>
+              <div class="visual-box">
+                <svg width="100%" height="40" viewBox="0 0 160 40" fill="none">
+                  <line x1="14" y1="16" x2="146" y2="16" stroke="#334155" stroke-width="2"/>
+                  <circle cx="44" cy="16" r="5" fill="#64748B"/>
+                  <circle cx="96" cy="16" r="6" fill="#60A5FA"/>
+                  <circle cx="130" cy="16" r="6" fill="#34D399"/>
+                  <text x="44" y="33" text-anchor="middle" font-size="7.5" font-family="Poppins" fill="#94A3B8">Lost</text>
+                  <text x="114" y="33" text-anchor="middle" font-size="7.5" font-family="Poppins" fill="#34D399">Causal Window</text>
+                </svg>
+              </div>
+            </article>
+
+            <article class="node">
+              <div class="node-head">
+                <span class="node-logo">
+                  <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="3" fill="#E2E8F0"/><path d="M4 7l8 6 8-6" stroke="#0F172A" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </span>
+                <span class="node-tag amber">Asymmetric</span>
+              </div>
+              <h3>Alert vs Feed</h3>
+              <p>High similarity sends email; moderate fills blurred feed.</p>
+              <div class="visual-box">
+                <div class="split-visual">
+                  <div class="mini-frame" style="background:rgba(52,211,153,0.16);color:#34D399;border-color:rgba(52,211,153,0.35);">Email Alert</div>
+                  <div class="mini-frame" style="background:rgba(96,165,250,0.16);color:#60A5FA;border-color:rgba(96,165,250,0.35);">Ranked Feed</div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 4: Blind Gate & Resilience -->
+      <section class="slide" data-slide="3">
+        <div class="slide-inner">
+          <div class="slide-header">
+            <h2>
+              <span class="node-logo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </span>
+              Blind Ownership Gate &amp; Cloud Resilience
+            </h2>
+            <span class="slide-num">4 / 4</span>
+          </div>
+
+          <div class="two-col">
+            <div class="sub-card">
+              <h3 style="margin:0;font-size:17px;font-weight:600;display:flex;align-items:center;gap:10px;">
+                <span class="node-logo">
+                  <svg viewBox="0 0 24 24" fill="none"><path d="M13.3 21.3c-.5.7-1.6.3-1.6-.5v-7.6H5.2c-.8 0-1.3-.9-.8-1.6L11.7 2.7c.5-.7 1.6-.3 1.6.5v7.6h6.5c.8 0 1.3.9.8 1.6l-7.3 8.9Z" fill="#3ECF8E"/></svg>
+                </span>
+                Blind Ownership Verification
+              </h3>
+              <div class="flow-row three">
+                <article class="node arrow-right">
+                  <div class="node-head">
+                    <span class="node-tag">Blurred</span>
+                  </div>
+                  <h3>Hidden Detail</h3>
+                  <p>Proves sticker, engraving, or wallpaper.</p>
+                </article>
+                <article class="node arrow-right">
+                  <div class="node-head">
+                    <span class="node-tag purple">ECDSA</span>
+                  </div>
+                  <h3>Vector Check</h3>
+                  <p>Matches proof vs raw item &amp; secret cue.</p>
+                </article>
+                <article class="node">
+                  <div class="node-head">
+                    <span class="node-tag green">120s URL</span>
+                  </div>
+                  <h3>Unlock Desk</h3>
+                  <p>Reveals signed photo &amp; pickup desk.</p>
+                </article>
+              </div>
+            </div>
+
+            <div class="sub-card">
+              <h3 style="margin:0;font-size:17px;font-weight:600;display:flex;align-items:center;gap:10px;">
+                <span class="node-logo">
+                  <svg viewBox="0 0 24 24" fill="#F8FAFC"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03a9.56 9.56 0 0 1 5 0c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.7-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+                </span>
+                Resilience &amp; CI/CD
+              </h3>
+              <div class="flow-row three">
+                <article class="node arrow-right">
+                  <div class="node-head">
+                    <span class="node-tag amber">Cron 15m</span>
+                  </div>
+                  <h3>Retry Queue</h3>
+                  <p>Re-embeds failed uploads automatically.</p>
+                </article>
+                <article class="node arrow-right">
+                  <div class="node-head">
+                    <span class="node-tag">GitHub</span>
+                  </div>
+                  <h3>Push main</h3>
+                  <p>Triggers Cloudflare Workers Builds.</p>
+                </article>
+                <article class="node">
+                  <div class="node-head">
+                    <span class="node-tag green">Live</span>
+                  </div>
+                  <h3>Edge Deploy</h3>
+                  <p>Assets, API &amp; secrets live globally.</p>
+                </article>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="dock" aria-label="Slide navigation">
+      <button type="button" class="dock-btn" onclick="stepSlide(-1)" aria-label="Previous slide">&#8592;</button>
+      <button type="button" class="dock-btn active" data-dot="0" onclick="goToSlide(0)">1 <span class="dock-label">Stack</span></button>
+      <button type="button" class="dock-btn" data-dot="1" onclick="goToSlide(1)">2 <span class="dock-label">Reporter</span></button>
+      <button type="button" class="dock-btn" data-dot="2" onclick="goToSlide(2)">3 <span class="dock-label">Seeker</span></button>
+      <button type="button" class="dock-btn" data-dot="3" onclick="goToSlide(3)">4 <span class="dock-label">Security</span></button>
+      <button type="button" class="dock-btn" onclick="stepSlide(1)" aria-label="Next slide">&#8594;</button>
+    </nav>
+
+    <script>
+      const deck = document.getElementById("deck");
+      const dots = Array.from(document.querySelectorAll("[data-dot]"));
+      let current = 0;
+
+      function updateDots(index) {
+        current = index;
+        dots.forEach((btn, i) => btn.classList.toggle("active", i === index));
+      }
+
+      function goToSlide(index) {
+        const clamped = Math.max(0, Math.min(3, index));
+        deck.scrollTo({ left: clamped * window.innerWidth, behavior: "smooth" });
+        updateDots(clamped);
+      }
+
+      function stepSlide(delta) {
+        goToSlide(current + delta);
+      }
+
+      deck.addEventListener("scroll", () => {
+        const idx = Math.round(deck.scrollLeft / Math.max(1, window.innerWidth));
+        if (idx !== current) updateDots(idx);
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") stepSlide(1);
+        if (e.key === "ArrowLeft") stepSlide(-1);
+      });
+    </script>
+  </body>
+</html>
